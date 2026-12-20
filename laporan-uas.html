@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan UAS — Pengujian Jalur Prioritas::tentukanPrioritas</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1b1b1b; margin: 0; }
+  h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 6mm; }
+  h2 { font-size: 13.5pt; margin: 0 0 3mm; padding-bottom: 1.5mm; border-bottom: 1.5pt solid #34548a; color: #1c2b4a; }
+  h3 { font-size: 11pt; margin: 5mm 0 2mm; color: #1c2b4a; }
+  p { margin: 0 0 2.5mm; text-align: justify; }
+  ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.4pt; margin: 2mm 0 3mm; }
+  th, td { border: 0.6pt solid #8d95a8; padding: 1.6mm 2mm; vertical-align: top; text-align: left; }
+  th { background: #e9eef8; font-weight: 600; }
+  td.pusat, th.pusat { text-align: center; }
+  tr { break-inside: avoid; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 7.6pt; line-height: 1.3; background: #f5f6fa; border: 0.6pt solid #c8cdd8; padding: 2.5mm; margin: 2mm 0; white-space: pre-wrap; }
+  figure { margin: 3mm 0 4mm; text-align: center; break-inside: avoid; }
+  figure img { border: 0.6pt solid #c8cdd8; }
+  figcaption { font-size: 8.4pt; color: #444; margin-top: 1.5mm; font-style: italic; }
+  .sampul { height: 255mm; display: flex; flex-direction: column; justify-content: center; text-align: center; page-break-after: always; }
+  .sampul .atas { font-size: 11pt; letter-spacing: .5pt; text-transform: uppercase; margin-bottom: 12mm; }
+  .sampul .judul { font-size: 21pt; font-weight: 700; line-height: 1.25; margin-bottom: 5mm; }
+  .sampul .sub { font-size: 11.5pt; margin-bottom: 14mm; }
+  .sampul .kotak { border: 1pt solid #34548a; padding: 6mm 8mm; margin: 0 auto; width: 120mm; text-align: left; font-size: 10pt; }
+  .sampul .kotak div { margin-bottom: 3mm; }
+  .sampul .garis { display: inline-block; border-bottom: 0.8pt solid #333; min-width: 60mm; }
+  .sampul .kaki { margin-top: 16mm; font-size: 10pt; }
+  .halaman-baru { page-break-before: always; }
+  .kode { background: #f5f6fa; border-left: 2.5pt solid #34548a; padding: 2.5mm 3mm; font-family: Consolas, monospace; font-size: 8.8pt; margin: 2mm 0 3mm; }
+  .kode div { white-space: pre; }
+  .nomor { display: inline-block; width: 8mm; color: #7a8296; }
+  .catatan { background: #fdf6e3; border-left: 2.5pt solid #c9a227; padding: 2.5mm 3mm; margin: 2mm 0 3mm; font-size: 9pt; }
+  .lulus { color: #1a6b34; font-weight: 600; }
+  .kecil { font-size: 8.4pt; color: #444; }
+  pre.lampiran { font-size: 6.6pt; line-height: 1.3; }
+  .img-lebar { width: 132mm; }
+  .img-sedang { width: 118mm; }
+  .dua-kolom { display: flex; gap: 4mm; justify-content: center; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SAMPUL ===================== -->
+<div class="sampul">
+  <div class="atas">Laporan Ujian Akhir Semester<br>Pengujian Perangkat Lunak</div>
+  <div class="judul">Pengujian Jalur (Path Testing)<br>Fungsi <code>Prioritas::tentukanPrioritas()</code></div>
+  <div class="sub">Aplikasi "Antre Tugas" berbasis Laravel 13</div>
+  <div class="kotak">
+    <div>Nama&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span class="garis"></span></div>
+    <div>NIM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span class="garis"></span></div>
+    <div>Kelas&nbsp;&nbsp;&nbsp;&nbsp;: <span class="garis"></span></div>
+    <div>Mata kuliah: Pengujian Perangkat Lunak</div>
+    <div>Dosen&nbsp;&nbsp;&nbsp;&nbsp;: <span class="garis"></span></div>
+  </div>
+  <div class="kaki">Tanggal laporan: 20 Desember 2026</div>
+</div>
+
+<!-- ===================== 1. PENDAHULUAN ===================== -->
+<h2>1. Pendahuluan</h2>
+<p>Laporan ini menyusun hasil pengujian jalur (path testing) pada satu fungsi di
+aplikasi Antre Tugas. Fungsi yang diuji adalah
+<code>App\Support\Prioritas::tentukanPrioritas(int $sisaHari, int $jam): string</code>
+di berkas <code>app/Support/Prioritas.php</code>. Fungsi ini memberi label
+prioritas pada setiap tugas: <code>Terlambat</code>, <code>Mendesak</code>,
+<code>Segera</code>, atau <code>Santai</code>.</p>
+<p>Tujuan pengujian: memastikan setiap jalur independen pada graf alur kontrol
+dapat dijalankan, dan keluarannya sesuai spesifikasi. Selain itu, nilai batas
+(<em>boundary value</em>) di sekitar tanda pertidaksamaan ikut diuji untuk
+mencari kemungkinan cacat pada perbandingan.</p>
+<p>Laporan ini disusun dari data yang sudah ada, yaitu <code>analysis-uas.md</code>
+(analisis, spesifikasi, graf alur kontrol, V(G), daftar jalur, dan hasil yang
+diharapkan), <code>cfg.png</code> dan <code>cfg.svg</code> (gambar graf),
+<code>hasil-uji-uas.md</code> (hasil pengujian), dan berkas bukti di
+<code>bukti/uas/</code>. Tidak ada kode aplikasi yang diubah, dan tidak ada
+pengujian yang dijalankan ulang untuk laporan ini.</p>
+<p>Semua sumber data di atas ditemukan dan dipakai. Tidak ada bagian laporan ini
+yang diisi tanpa rujukan ke berkas tersebut.</p>
+
+<h3>1.1 Lingkungan pengujian (dari hasil uji)</h3>
+<table>
+  <tr><th style="width:38mm">Butir</th><th>Keterangan</th></tr>
+  <tr><td>Sistem operasi</td><td>Windows, terminal Git Bash</td></tr>
+  <tr><td>PHP</td><td>8.4.28 (CLI)</td></tr>
+  <tr><td>Kerangka aplikasi</td><td>Laravel 13</td></tr>
+  <tr><td>Server uji</td><td><code>php artisan serve</code> pada <code>http://127.0.0.1:8127</code></td></tr>
+  <tr><td>Peramban</td><td>Chrome 159 headless, dikendalikan lewat Chrome DevTools Protocol</td></tr>
+  <tr><td>Alat coverage</td><td>Tidak tersedia (pcov dan xdebug tidak terpasang)</td></tr>
+  <tr><td>Tanggal uji</td><td>20 Desember 2026 (zona Asia/Makassar, WITA, UTC+8)</td></tr>
+</table>
+
+<!-- ===================== 2. SPESIFIKASI ===================== -->
+<h2 class="halaman-baru">2. Spesifikasi Fungsi</h2>
+<p>Spesifikasi di bawah disalin dari <code>analysis-uas.md</code> bagian 2.
+Spesifikasi ini disusun sebelum jalur dibahas, dan menjadi satu-satunya sumber
+untuk kolom "hasil yang diharapkan" pada seluruh pengujian.</p>
+
+<table>
+  <tr><th style="width:32mm">Butir</th><th>Isi</th></tr>
+  <tr><td>Nama lengkap</td><td><code>App\Support\Prioritas::tentukanPrioritas</code> (metode statis)</td></tr>
+  <tr><td>Berkas</td><td><code>app/Support/Prioritas.php</code>, baris 11 sampai 17</td></tr>
+  <tr><td>Parameter</td><td><code>int $sisaHari</code> (jumlah hari menuju tenggat, boleh negatif), <code>int $jam</code> (perkiraan jam kerja)</td></tr>
+  <tr><td>Nilai kembali</td><td><code>string</code>: salah satu dari <code>Terlambat</code>, <code>Mendesak</code>, <code>Segera</code>, <code>Santai</code></td></tr>
+</table>
+
+<p>Aturan diperiksa berurutan. Aturan pertama yang cocok dipakai, aturan
+berikutnya tidak diperiksa.</p>
+
+<table>
+  <tr><th class="pusat" style="width:16mm">Urutan</th><th style="width:34mm">Label</th><th>Syarat</th></tr>
+  <tr><td class="pusat">1</td><td><code>Terlambat</code></td><td><code>sisaHari &lt; 0</code></td></tr>
+  <tr><td class="pusat">2</td><td><code>Mendesak</code></td><td><code>sisaHari &lt;= 2</code></td></tr>
+  <tr><td class="pusat">3</td><td><code>Segera</code></td><td><code>sisaHari &lt;= 7</code> ATAU <code>jam &gt;= 10</code></td></tr>
+  <tr><td class="pusat">4</td><td><code>Santai</code></td><td>selain ketiga syarat di atas (yaitu <code>sisaHari &gt;= 8</code> dan <code>jam &lt;= 9</code>)</td></tr>
+</table>
+
+<p>Akibat urutan tersebut: tugas yang sudah lewat selalu <code>Terlambat</code>,
+berapa pun nilai <code>jam</code>; <code>sisaHari</code> 0 sampai 2 selalu
+<code>Mendesak</code>; <code>sisaHari</code> 3 sampai 7 selalu
+<code>Segera</code>; dan <code>sisaHari</code> 8 atau lebih menjadi
+<code>Segera</code> hanya bila <code>jam &gt;= 10</code>, selain itu
+<code>Santai</code>.</p>
+<p>Fungsi ini tidak memeriksa batas nilai <code>jam</code>. Batas 1 sampai 40
+dijaga oleh validasi di <code>TugasController</code> sebelum data disimpan.</p>
+
+<h3>2.1 Kode fungsi dengan nomor baris</h3>
+<div class="kode">
+<div><span class="nomor">11</span>public static function tentukanPrioritas(int $sisaHari, int $jam): string</div>
+<div><span class="nomor">12</span>{</div>
+<div><span class="nomor">13</span>    if ($sisaHari &lt; 0) return 'Terlambat';</div>
+<div><span class="nomor">14</span>    if ($sisaHari &lt;= 2) return 'Mendesak';</div>
+<div><span class="nomor">15</span>    if ($sisaHari &lt;= 7 || $jam &gt;= 10) return 'Segera';</div>
+<div><span class="nomor">16</span>    return 'Santai';</div>
+<div><span class="nomor">17</span>}</div>
+</div>
+
+<p>Pemetaan nomor baris ke simpul graf alur kontrol:</p>
+<table>
+  <tr><th class="pusat" style="width:16mm">Baris</th><th>Simpul</th></tr>
+  <tr><td class="pusat">11</td><td>N1 (masuk fungsi, parameter diterima)</td></tr>
+  <tr><td class="pusat">12</td><td>Tidak dibuat simpul sendiri, hanya pembuka blok</td></tr>
+  <tr><td class="pusat">13</td><td>N2 (keputusan), N3 (pernyataan <code>return 'Terlambat'</code>)</td></tr>
+  <tr><td class="pusat">14</td><td>N4 (keputusan), N5 (pernyataan <code>return 'Mendesak'</code>)</td></tr>
+  <tr><td class="pusat">15</td><td>N6 dan N7 (dua predikat), N8 (pernyataan <code>return 'Segera'</code>)</td></tr>
+  <tr><td class="pusat">16</td><td>N9 (pernyataan <code>return 'Santai'</code>)</td></tr>
+  <tr><td class="pusat">17</td><td>N10 (keluar fungsi)</td></tr>
+</table>
+
+<!-- ===================== 3. CFG ===================== -->
+<h2 class="halaman-baru">3. Graf Alur Kontrol (CFG)</h2>
+<p>Kondisi majemuk pada baris 15 (<code>||</code>) dipecah menjadi dua simpul
+predikat terpisah, yaitu N6 (<code>sisaHari &lt;= 7</code>) dan N7
+(<code>jam &gt;= 10</code>). Pemecahan ini mengikuti sifat PHP: operator
+<code>||</code> berhenti menilai saat operan kiri sudah benar
+(<em>short-circuit</em>), sehingga N7 hanya dinilai bila N6 bernilai salah.</p>
+
+<h3>3.1 Tabel simpul</h3>
+<table>
+  <tr><th class="pusat" style="width:14mm">Simpul</th><th>Isi (kondisi atau pernyataan)</th><th class="pusat" style="width:14mm">Baris</th><th style="width:34mm">Bentuk</th></tr>
+  <tr><td class="pusat">N1</td><td>mulai; terima <code>sisaHari</code>, <code>jam</code></td><td class="pusat">11</td><td>kotak (mulai)</td></tr>
+  <tr><td class="pusat">N2</td><td><code>sisaHari &lt; 0</code></td><td class="pusat">13</td><td>belah ketupat (keputusan)</td></tr>
+  <tr><td class="pusat">N3</td><td><code>return 'Terlambat'</code></td><td class="pusat">13</td><td>kotak (pernyataan)</td></tr>
+  <tr><td class="pusat">N4</td><td><code>sisaHari &lt;= 2</code></td><td class="pusat">14</td><td>belah ketupat (keputusan)</td></tr>
+  <tr><td class="pusat">N5</td><td><code>return 'Mendesak'</code></td><td class="pusat">14</td><td>kotak (pernyataan)</td></tr>
+  <tr><td class="pusat">N6</td><td><code>sisaHari &lt;= 7</code> (predikat pertama)</td><td class="pusat">15</td><td>belah ketupat (keputusan)</td></tr>
+  <tr><td class="pusat">N7</td><td><code>jam &gt;= 10</code> (predikat kedua)</td><td class="pusat">15</td><td>belah ketupat (keputusan)</td></tr>
+  <tr><td class="pusat">N8</td><td><code>return 'Segera'</code></td><td class="pusat">15</td><td>kotak (pernyataan)</td></tr>
+  <tr><td class="pusat">N9</td><td><code>return 'Santai'</code></td><td class="pusat">16</td><td>kotak (pernyataan)</td></tr>
+  <tr><td class="pusat">N10</td><td>keluar fungsi</td><td class="pusat">17</td><td>kotak (keluar)</td></tr>
+</table>
+<p class="kecil">Jumlah simpul N = 10.</p>
+
+<h3>3.2 Tabel sisi</h3>
+<table>
+  <tr><th class="pusat" style="width:12mm">No</th><th class="pusat">Dari</th><th class="pusat">Ke</th><th>Label</th></tr>
+  <tr><td class="pusat">1</td><td class="pusat">N1</td><td class="pusat">N2</td><td>tanpa label</td></tr>
+  <tr><td class="pusat">2</td><td class="pusat">N2</td><td class="pusat">N3</td><td>BENAR</td></tr>
+  <tr><td class="pusat">3</td><td class="pusat">N2</td><td class="pusat">N4</td><td>SALAH</td></tr>
+  <tr><td class="pusat">4</td><td class="pusat">N3</td><td class="pusat">N10</td><td>tanpa label</td></tr>
+  <tr><td class="pusat">5</td><td class="pusat">N4</td><td class="pusat">N5</td><td>BENAR</td></tr>
+  <tr><td class="pusat">6</td><td class="pusat">N4</td><td class="pusat">N6</td><td>SALAH</td></tr>
+  <tr><td class="pusat">7</td><td class="pusat">N5</td><td class="pusat">N10</td><td>tanpa label</td></tr>
+  <tr><td class="pusat">8</td><td class="pusat">N6</td><td class="pusat">N8</td><td>BENAR</td></tr>
+  <tr><td class="pusat">9</td><td class="pusat">N6</td><td class="pusat">N7</td><td>SALAH</td></tr>
+  <tr><td class="pusat">10</td><td class="pusat">N7</td><td class="pusat">N8</td><td>BENAR</td></tr>
+  <tr><td class="pusat">11</td><td class="pusat">N7</td><td class="pusat">N9</td><td>SALAH</td></tr>
+  <tr><td class="pusat">12</td><td class="pusat">N8</td><td class="pusat">N10</td><td>tanpa label</td></tr>
+  <tr><td class="pusat">13</td><td class="pusat">N9</td><td class="pusat">N10</td><td>tanpa label</td></tr>
+</table>
+<p class="kecil">Jumlah sisi E = 13.</p>
+
+<h3>3.3 Gambar graf</h3>
+<figure>
+  <img class="img-sedang" src="cfg.png" alt="Graf alur kontrol fungsi tentukanPrioritas">
+  <figcaption>Gambar 1. Graf alur kontrol <code>Prioritas::tentukanPrioritas()</code>.
+  Kotak hijau = mulai dan keluar, kotak biru = pernyataan, belah ketupat kuning =
+  keputusan. Sisi BENAR berwarna hijau, sisi SALAH berwarna merah.</figcaption>
+</figure>
+
+<!-- ===================== 4. V(G) DAN JALUR ===================== -->
+<h2 class="halaman-baru">4. Kompleksitas Siklomatik dan Jalur Independen</h2>
+<p>Kompleksitas siklomatik dihitung dengan dua cara. Kedua cara harus memberi
+angka yang sama.</p>
+
+<h3>4.1 Cara pertama: V(G) = E − N + 2</h3>
+<div class="kode">
+<div>E = 13 sisi</div>
+<div>N = 10 simpul</div>
+<div>V(G) = 13 − 10 + 2 = 5</div>
+</div>
+
+<h3>4.2 Cara kedua: V(G) = P + 1</h3>
+<div class="kode">
+<div>P = 4  (N2, N4, N6, N7)</div>
+<div>V(G) = 4 + 1 = 5</div>
+</div>
+<p>Kedua cara memberi hasil <strong>V(G) = 5</strong>. Karena itu jumlah jalur
+independen yang harus diuji adalah 5.</p>
+<div class="catatan">
+Bila kondisi <code>||</code> tidak dipecah, jumlahnya menjadi N = 9, E = 11, dan
+P = 3. Hasilnya tetap sama dengan kedua cara, yaitu 4. Laporan ini memakai versi
+pecah (V(G) = 5) agar setiap kondisi tunggal terlihat sebagai satu simpul
+keputusan.
+</div>
+
+<h3>4.3 Daftar jalur independen</h3>
+<table>
+  <tr><th class="pusat" style="width:16mm">Jalur</th><th>Urutan simpul</th><th style="width:52mm">Keterangan</th></tr>
+  <tr><td class="pusat">J1</td><td>N1 → N2 → N3 → N10</td><td>Tugas sudah lewat tenggat</td></tr>
+  <tr><td class="pusat">J2</td><td>N1 → N2 → N4 → N5 → N10</td><td>Tenggat 0 sampai 2 hari lagi</td></tr>
+  <tr><td class="pusat">J3</td><td>N1 → N2 → N4 → N6 → N8 → N10</td><td>Tenggat 3 sampai 7 hari lagi</td></tr>
+  <tr><td class="pusat">J4</td><td>N1 → N2 → N4 → N6 → N7 → N8 → N10</td><td>Tenggat jauh, jam kerja banyak</td></tr>
+  <tr><td class="pusat">J5</td><td>N1 → N2 → N4 → N6 → N7 → N9 → N10</td><td>Tenggat jauh, jam kerja sedikit</td></tr>
+</table>
+<p>J3 dan J4 sama-sama berakhir di N8 (<code>Segera</code>), tetapi berbeda sisi:
+J3 lewat sisi BENAR N6, sedangkan J4 lewat sisi SALAH N6 lalu BENAR N7. Keduanya
+jalur yang sah.</p>
+
+<h3>4.4 Kelayakan jalur</h3>
+<table>
+  <tr><th class="pusat" style="width:16mm">Jalur</th><th class="pusat" style="width:26mm">Bisa dijalankan</th><th>Alasan menurut kondisi di kode</th></tr>
+  <tr><td class="pusat">J1</td><td class="pusat">Ya</td><td><code>sisaHari &lt; 0</code> dapat dipenuhi, misalnya −1; N2 BENAR langsung menuju N3.</td></tr>
+  <tr><td class="pusat">J2</td><td class="pusat">Ya</td><td><code>sisaHari</code> harus ≥ 0 (N2 SALAH) dan ≤ 2 (N4 BENAR), misalnya 1.</td></tr>
+  <tr><td class="pusat">J3</td><td class="pusat">Ya</td><td><code>sisaHari</code> 3 sampai 7 (N6 BENAR); tidak ada syarat lain, jadi <code>jam</code> bebas.</td></tr>
+  <tr><td class="pusat">J4</td><td class="pusat">Ya</td><td><code>sisaHari</code> ≥ 8 dan <code>jam</code> ≥ 10 (N7 BENAR).</td></tr>
+  <tr><td class="pusat">J5</td><td class="pusat">Ya</td><td><code>sisaHari</code> ≥ 8 dan <code>jam</code> ≤ 9 (N7 SALAH).</td></tr>
+</table>
+<p>Tidak ada jalur yang mustahil. Tidak ada kondisi yang saling meniadakan, dan
+setiap cabang BENAR langsung menjalankan <code>return</code>, sehingga semua
+jalur berakhir di N10.</p>
+
+<!-- ===================== 5. HASIL UJI JALUR ===================== -->
+<h2 class="halaman-baru">5. Hasil Pengujian Jalur</h2>
+<p>Pengujian jalur dijalankan oleh <code>tests/uas-jalur.php</code>. Skrip
+memanggil <code>Prioritas::tentukanPrioritas()</code> langsung untuk setiap
+jalur, lalu membandingkan nilai kembalian dengan hasil yang diharapkan dari
+spesifikasi bagian 2.</p>
+<p><strong>Pengamatan cabang.</strong> Pemeriksaan alat menunjukkan
+<code>ekstensi pcov: TIDAK ADA</code>, <code>ekstensi xdebug: TIDAK ADA</code>,
+dan <code>xdebug_start_code_coverage(): tidak tersedia</code>. Karena itu tidak
+ada pengumpulan coverage per baris, dan tidak ada perintah cetak yang disisipkan
+ke kode aplikasi. Cabang pada tabel di bawah diturunkan dengan penalaran dari
+kondisi pada baris 13, 14, dan 15 untuk masukan yang sama. Kolom "cabang"
+karena itu merupakan hasil penalaran, bukan bukti eksekusi per baris.</p>
+
+<table>
+  <tr>
+    <th class="pusat" style="width:12mm">Jalur</th>
+    <th style="width:38mm">Urutan simpul yang diharapkan</th>
+    <th class="pusat" style="width:22mm">Masukan (sisaHari, jam)</th>
+    <th class="pusat" style="width:20mm">Hasil diharapkan</th>
+    <th class="pusat" style="width:18mm">Hasil aktual</th>
+    <th style="width:30mm">Cabang teramati / alasan</th>
+    <th class="pusat" style="width:14mm">Status</th>
+  </tr>
+  <tr>
+    <td class="pusat">J1</td>
+    <td>N1 → N2 → N3 → N10</td>
+    <td class="pusat">(−1, 5)</td>
+    <td class="pusat"><code>Terlambat</code></td>
+    <td class="pusat"><code>Terlambat</code></td>
+    <td>Tidak otomatis; penalaran: baris 13 benar → N3</td>
+    <td class="pusat lulus">LULUS</td>
+  </tr>
+  <tr>
+    <td class="pusat">J2</td>
+    <td>N1 → N2 → N4 → N5 → N10</td>
+    <td class="pusat">(1, 5)</td>
+    <td class="pusat"><code>Mendesak</code></td>
+    <td class="pusat"><code>Mendesak</code></td>
+    <td>Tidak otomatis; penalaran: baris 14 benar → N5</td>
+    <td class="pusat lulus">LULUS</td>
+  </tr>
+  <tr>
+    <td class="pusat">J3</td>
+    <td>N1 → N2 → N4 → N6 → N8 → N10</td>
+    <td class="pusat">(5, 5)</td>
+    <td class="pusat"><code>Segera</code></td>
+    <td class="pusat"><code>Segera</code></td>
+    <td>Tidak otomatis; penalaran: <code>5 &lt;= 7</code> benar; N7 tidak dinilai</td>
+    <td class="pusat lulus">LULUS</td>
+  </tr>
+  <tr>
+    <td class="pusat">J4</td>
+    <td>N1 → N2 → N4 → N6 → N7 → N8 → N10</td>
+    <td class="pusat">(9, 10)</td>
+    <td class="pusat"><code>Segera</code></td>
+    <td class="pusat"><code>Segera</code></td>
+    <td>Tidak otomatis; penalaran: <code>9 &lt;= 7</code> salah, <code>10 &gt;= 10</code> benar</td>
+    <td class="pusat lulus">LULUS</td>
+  </tr>
+  <tr>
+    <td class="pusat">J5</td>
+    <td>N1 → N2 → N4 → N6 → N7 → N9 → N10</td>
+    <td class="pusat">(9, 5)</td>
+    <td class="pusat"><code>Santai</code></td>
+    <td class="pusat"><code>Santai</code></td>
+    <td>Tidak otomatis; penalaran: kedua predikat baris 15 salah → N9</td>
+    <td class="pusat lulus">LULUS</td>
+  </tr>
+</table>
+<p class="kecil">Bukti: keluaran skrip tersimpan di <code>deploy/uas-jalur.log</code>
+dan disalin pada Lampiran A.</p>
+
+<h3>5.1 Hasil nilai tepi</h3>
+<p>Nilai tepi diuji untuk mencari cacat pada tanda pertidaksamaan. Hasil yang
+diharapkan tetap berasal dari spesifikasi bagian 2.</p>
+<table>
+  <tr>
+    <th class="pusat" style="width:12mm">Kode</th>
+    <th class="pusat" style="width:18mm">sisaHari</th>
+    <th class="pusat" style="width:12mm">jam</th>
+    <th class="pusat" style="width:22mm">Hasil diharapkan</th>
+    <th class="pusat" style="width:22mm">Hasil aktual</th>
+    <th>Cabang menurut kondisi kode</th>
+    <th class="pusat" style="width:14mm">Status</th>
+  </tr>
+  <tr><td class="pusat">T1</td><td class="pusat">−1</td><td class="pusat">5</td><td class="pusat"><code>Terlambat</code></td><td class="pusat"><code>Terlambat</code></td><td>N2 BENAR → N3</td><td class="pusat lulus">LULUS</td></tr>
+  <tr><td class="pusat">T2</td><td class="pusat">0</td><td class="pusat">5</td><td class="pusat"><code>Mendesak</code></td><td class="pusat"><code>Mendesak</code></td><td>N2 SALAH, N4 BENAR → N5</td><td class="pusat lulus">LULUS</td></tr>
+  <tr><td class="pusat">T3</td><td class="pusat">2</td><td class="pusat">5</td><td class="pusat"><code>Mendesak</code></td><td class="pusat"><code>Mendesak</code></td><td>N2 SALAH, N4 BENAR → N5</td><td class="pusat lulus">LULUS</td></tr>
+  <tr><td class="pusat">T4</td><td class="pusat">3</td><td class="pusat">5</td><td class="pusat"><code>Segera</code></td><td class="pusat"><code>Segera</code></td><td>N4 SALAH, N6 BENAR → N8</td><td class="pusat lulus">LULUS</td></tr>
+  <tr><td class="pusat">T5</td><td class="pusat">7</td><td class="pusat">5</td><td class="pusat"><code>Segera</code></td><td class="pusat"><code>Segera</code></td><td>N4 SALAH, N6 BENAR → N8</td><td class="pusat lulus">LULUS</td></tr>
+  <tr><td class="pusat">T6</td><td class="pusat">8</td><td class="pusat">5</td><td class="pusat"><code>Santai</code></td><td class="pusat"><code>Santai</code></td><td>N6 SALAH, N7 SALAH → N9</td><td class="pusat lulus">LULUS</td></tr>
+  <tr><td class="pusat">T7</td><td class="pusat">8</td><td class="pusat">9</td><td class="pusat"><code>Santai</code></td><td class="pusat"><code>Santai</code></td><td>N6 SALAH, N7 SALAH → N9</td><td class="pusat lulus">LULUS</td></tr>
+  <tr><td class="pusat">T8</td><td class="pusat">8</td><td class="pusat">10</td><td class="pusat"><code>Segera</code></td><td class="pusat"><code>Segera</code></td><td>N6 SALAH, N7 BENAR → N8</td><td class="pusat lulus">LULUS</td></tr>
+</table>
+<p>Tidak ada nilai tepi yang menyimpang dari spesifikasi. Ambang <code>&lt;= 2</code>,
+<code>&lt;= 7</code>, dan <code>&gt;= 10</code> berperilaku tepat seperti tertulis
+di dokumen analisis.</p>
+
+<!-- ===================== 6. UJI ANTARMUKA ===================== -->
+<h2 class="halaman-baru">6. Pengujian lewat Antarmuka Web</h2>
+<p>Tiga jalur diuji lewat antarmuka sungguhan. Chrome 159 headless dikendalikan
+lewat Chrome DevTools Protocol. Halaman <code>http://127.0.0.1:8127</code> dibuka,
+kolom form diisi, lalu tombol <strong>"Tambah ke antrean"</strong> diklik. Tidak
+ada permintaan langsung ke route. Nilai kolom diisi dengan mengisi elemen form di
+halaman, bukan mengetik per huruf; formulir tetap dikirim lewat tombol.</p>
+<p>Tanggal hari ini yang dipakai: <strong>20 Desember 2026</strong> (WITA,
+UTC+8). Deadline dihitung dari tanggal itu: 19 Desember = kemarin (sisaHari −1),
+20 Desember = hari ini (sisaHari 0), 29 Desember = 9 hari lagi (sisaHari 9).</p>
+
+<table>
+  <tr>
+    <th class="pusat" style="width:12mm">Kode</th>
+    <th class="pusat" style="width:12mm">Jalur</th>
+    <th class="pusat" style="width:22mm">Masukan (sisaHari, jam)</th>
+    <th class="pusat" style="width:20mm">Deadline diisi</th>
+    <th class="pusat" style="width:18mm">Hasil diharapkan</th>
+    <th>Hasil aktual di halaman</th>
+    <th class="pusat" style="width:14mm">Status</th>
+  </tr>
+  <tr>
+    <td class="pusat">W1</td><td class="pusat">J1</td>
+    <td class="pusat">(−1, 5)</td><td class="pusat">2026-12-19</td>
+    <td class="pusat"><code>Terlambat</code></td>
+    <td>Tugas baru di urutan 1: "Terlambat: lewat 1 hari, perkiraan 5 jam"; kelas elemen <code>Terlambat</code>; tanpa pesan galat; antrean 5 → 6</td>
+    <td class="pusat lulus">LULUS</td>
+  </tr>
+  <tr>
+    <td class="pusat">W2</td><td class="pusat">J2</td>
+    <td class="pusat">(0, 5)</td><td class="pusat">2026-12-20</td>
+    <td class="pusat"><code>Mendesak</code></td>
+    <td>Tugas baru di urutan 3: "Mendesak: hari ini, perkiraan 5 jam"; kelas <code>Mendesak</code>; tanpa pesan galat; antrean 6 → 7</td>
+    <td class="pusat lulus">LULUS</td>
+  </tr>
+  <tr>
+    <td class="pusat">W3</td><td class="pusat">J5</td>
+    <td class="pusat">(9, 5)</td><td class="pusat">2026-12-29</td>
+    <td class="pusat"><code>Santai</code></td>
+    <td>Tugas baru di urutan 7: "Santai: 9 hari lagi, perkiraan 5 jam"; kelas <code>Santai</code>; tanpa pesan galat; antrean 7 → 8</td>
+    <td class="pusat lulus">LULUS</td>
+  </tr>
+</table>
+<p class="kecil">Nama tugas: <code>UAS jalur J1 Terlambat</code>,
+<code>UAS jalur J2 Mendesak</code>, <code>UAS jalur J5 Santai</code>; mata kuliah
+<code>Pengujian Perangkat Lunak</code> untuk ketiganya. Urutan tampil mengikuti
+label: semua <code>Terlambat</code> di atas, lalu <code>Mendesak</code>, lalu
+<code>Segera</code>, lalu <code>Santai</code>.</p>
+
+<h3>6.1 Bukti tangkapan layar</h3>
+<p>Gambar 2 sampai 4 adalah potongan bagian atas tangkapan layar penuh. Berkas
+asli yang utuh ada di <code>bukti/uas/uas-W1.png</code>,
+<code>uas-W2.png</code>, dan <code>uas-W3.png</code>.</p>
+
+<figure>
+  <img class="img-lebar" src="bukti/uas/potong-W1.png" alt="Tangkapan layar W1">
+  <figcaption>Gambar 2. Jalur J1 lewat web: tugas "UAS jalur J1 Terlambat" tampil
+  paling atas dengan label <strong>Terlambat</strong> (bukti/uas/uas-W1.png).</figcaption>
+</figure>
+
+<figure>
+  <img class="img-lebar" src="bukti/uas/potong-W2.png" alt="Tangkapan layar W2">
+  <figcaption>Gambar 3. Jalur J2 lewat web: tugas "UAS jalur J2 Mendesak" tampil
+  dengan label <strong>Mendesak</strong> (bukti/uas/uas-W2.png).</figcaption>
+</figure>
+
+<figure>
+  <img class="img-lebar" src="bukti/uas/potong-W3.png" alt="Tangkapan layar W3">
+  <figcaption>Gambar 4. Jalur J5 lewat web: tugas "UAS jalur J5 Santai" tampil
+  dengan label <strong>Santai</strong> (bukti/uas/uas-W3.png).</figcaption>
+</figure>
+
+<!-- ===================== 7. TEMUAN ===================== -->
+<h2 class="halaman-baru">7. Temuan dan Pembahasan</h2>
+<p>Semua kasus yang diuji lulus. <strong>Tidak ditemukan cacat pada kasus yang
+diuji.</strong> Pernyataan ini hanya berlaku untuk 16 kasus pada laporan ini,
+bukan jaminan bahwa fungsi bebas cacat.</p>
+
+<h3>7.1 Hal yang diamati pada nilai batas</h3>
+<table>
+  <tr><th class="pusat" style="width:26mm">Batas</th><th>Pengamatan</th><th class="pusat" style="width:22mm">Hasil</th></tr>
+  <tr><td class="pusat"><code>sisaHari = 2</code></td><td>Dua hari lagi masuk <code>Mendesak</code>, bukan <code>Segera</code>, karena kode memakai <code>&lt;= 2</code>.</td><td class="pusat">Sesuai spesifikasi</td></tr>
+  <tr><td class="pusat"><code>sisaHari = 3</code></td><td>Tiga hari lagi sudah memenuhi <code>sisaHari &lt;= 7</code>, jadi <code>Segera</code> berapa pun nilai <code>jam</code>.</td><td class="pusat">Sesuai spesifikasi</td></tr>
+  <tr><td class="pusat"><code>sisaHari = 7</code> dan <code>8</code></td><td>7 hari → <code>Segera</code>; 8 hari → <code>Santai</code> bila <code>jam &lt; 10</code>. Lompatan label terjadi tepat pada selisih satu hari.</td><td class="pusat">Sesuai spesifikasi</td></tr>
+  <tr><td class="pusat"><code>jam = 9</code> dan <code>10</code></td><td>Dengan <code>sisaHari = 8</code>: jam 9 → <code>Santai</code>, jam 10 → <code>Segera</code>. Ambang <code>&gt;= 10</code> bekerja tepat.</td><td class="pusat">Sesuai spesifikasi</td></tr>
+  <tr><td class="pusat">Short-circuit <code>||</code></td><td>Pada <code>sisaHari &lt;= 7</code>, <code>jam</code> tidak dinilai. Terlihat dari J3 dan T4/T5: hasil tidak bergantung pada <code>jam</code>.</td><td class="pusat">Sesuai sifat PHP</td></tr>
+</table>
+
+<h3>7.2 Koreksi pada dokumen analisis</h3>
+<p>Saat pengujian, satu kalimat pada <code>analysis-uas.md</code> bagian 11
+butir 2 tidak cocok dengan kode. Kalimat itu menyebut masukan (3, 5)
+menghasilkan <code>Santai</code>. Kode baris 15 memberi <code>Segera</code>
+karena <code>3 &lt;= 7</code> benar, dan spesifikasi bagian 2 juga memberi
+<code>Segera</code>. Yang salah adalah kalimat pengamatan tersebut, bukan
+spesifikasi dan bukan kode.</p>
+<p>Kalimat itu sudah diperbaiki pada <code>analysis-uas.md</code>: sekarang
+menyebut bahwa 3 sampai 7 hari menghasilkan <code>Segera</code>, dan lompatan ke
+<code>Santai</code> terjadi pada 8 hari. Hasil yang diharapkan pada bagian 2 dan 9
+tidak diubah, dan kode aplikasi tidak diubah.</p>
+
+<h3>7.3 Ringkasan hasil</h3>
+<table>
+  <tr><th>Kelompok uji</th><th class="pusat" style="width:18mm">Jumlah</th><th class="pusat" style="width:16mm">Lulus</th><th class="pusat" style="width:16mm">Gagal</th></tr>
+  <tr><td>Jalur independen (J1–J5)</td><td class="pusat">5</td><td class="pusat">5</td><td class="pusat">0</td></tr>
+  <tr><td>Nilai tepi (T1–T8)</td><td class="pusat">8</td><td class="pusat">8</td><td class="pusat">0</td></tr>
+  <tr><td>Antarmuka web (W1–W3)</td><td class="pusat">3</td><td class="pusat">3</td><td class="pusat">0</td></tr>
+  <tr><th>Jumlah</th><th class="pusat">16</th><th class="pusat">16</th><th class="pusat">0</th></tr>
+</table>
+<p>Kelima jalur independen pada V(G) = 5 sudah tercakup. Tidak ada kegagalan yang
+perlu dianalisis, sehingga tidak ada perbaikan kode dan tidak ada uji ulang.</p>
+
+<h3>7.4 Keterbatasan</h3>
+<ul>
+  <li><strong>Cabang tidak teramati otomatis.</strong> Tidak ada pcov atau xdebug
+  di PHP lokal, jadi tidak ada coverage per baris. Urutan simpul pada kolom
+  "cabang" berasal dari penalaran atas kondisi kode, bukan bukti eksekusi baris
+  per baris. Untuk bukti yang lebih kuat, uji perlu diulang pada PHP dengan
+  xdebug atau pcov.</li>
+  <li><strong>Hosting online tidak diuji.</strong> Semua uji berjalan di PHP
+  8.4.28 lokal, bukan di hosting seperti InfinityFree.</li>
+  <li><strong>Fungsi lain tidak diuji per cabang.</strong> <code>Prioritas::urutkan()</code>
+  dan tampilan hanya diperiksa lewat tiga masukan pada uji web.</li>
+  <li><strong>Isi gambar tidak dibaca dengan OCR.</strong> Nilai pada tabel dibaca
+  dari DOM halaman, lalu dicocokkan dengan gambar yang dilihat.</li>
+  <li><strong>Nilai <code>jam</code> di luar 1 sampai 40</strong> hanya diuji lewat
+  pemanggilan fungsi langsung, tidak lewat form, karena validasi controller
+  menolak nilai itu.</li>
+</ul>
+
+<!-- ===================== 8. KESIMPULAN ===================== -->
+<h2>8. Kesimpulan</h2>
+<ol>
+  <li>Fungsi <code>tentukanPrioritas()</code> memiliki graf alur kontrol dengan
+  10 simpul dan 13 sisi. Kompleksitas siklomatik V(G) = 5, dihitung dengan dua
+  cara dan hasilnya sama.</li>
+  <li>Kelima jalur independen dapat dijalankan dan keluarannya sesuai
+  spesifikasi.</li>
+  <li>Delapan nilai tepi di sekitar ambang <code>&lt; 0</code>, <code>&lt;= 2</code>,
+  <code>&lt;= 7</code>, dan <code>&gt;= 10</code> juga sesuai spesifikasi.</li>
+  <li>Tiga jalur yang diuji lewat antarmuka web menampilkan label yang benar,
+  dan urutan tampil mengikuti label prioritas.</li>
+  <li>Dari 16 kasus, 16 lulus dan 0 gagal. Tidak ditemukan cacat pada kasus yang
+  diuji.</li>
+</ol>
+
+<!-- ===================== LAMPIRAN ===================== -->
+<h2 class="halaman-baru">Lampiran A. Keluaran Skrip Uji Jalur</h2>
+<p>Perintah: <code>php tests/uas-jalur.php</code> (PHP 8.4.28, Windows). Keluaran
+disalin apa adanya dari berkas <code>deploy/uas-jalur.log</code>.</p>
+<pre class="lampiran">=== Pemeriksaan alat pengamatan cabang ===
+ekstensi pcov   : TIDAK ADA
+ekstensi xdebug : TIDAK ADA
+xdebug_start_code_coverage(): tidak tersedia
+PHP 8.4.28
+
+=== Kelima jalur independen (analysis-uas.md bagian 8) ===
+Kode | Urutan simpul seharusnya                |  Masukan |  jam | Harusnya  | Aktual    | Status | Jalur menurut kondisi kode
+J1   | N1 -&gt; N2 -&gt; N3 -&gt; N10                   |     (-1) |    5 | Terlambat | Terlambat | LULUS | N1 -&gt; N2 -&gt; N3 -&gt; N10
+J2   | N1 -&gt; N2 -&gt; N4 -&gt; N5 -&gt; N10             |      (1) |    5 | Mendesak  | Mendesak  | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N5 -&gt; N10
+J3   | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N8 -&gt; N10       |      (5) |    5 | Segera    | Segera    | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N8 -&gt; N10
+J4   | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N7 -&gt; N8 -&gt; N10 |      (9) |   10 | Segera    | Segera    | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N7 -&gt; N8 -&gt; N10
+J5   | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N7 -&gt; N9 -&gt; N10 |      (9) |    5 | Santai    | Santai    | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N7 -&gt; N9 -&gt; N10
+
+=== Nilai tepi di luar lima jalur ===
+Kode | Urutan simpul seharusnya |  Masukan |  jam | Harusnya  | Aktual    | Status | Jalur menurut kondisi kode
+T1   |  |     (-1) |    5 | Terlambat | Terlambat | LULUS | N1 -&gt; N2 -&gt; N3 -&gt; N10
+T2   |  |      (0) |    5 | Mendesak  | Mendesak  | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N5 -&gt; N10
+T3   |  |      (2) |    5 | Mendesak  | Mendesak  | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N5 -&gt; N10
+T4   |  |      (3) |    5 | Segera    | Segera    | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N8 -&gt; N10
+T5   |  |      (7) |    5 | Segera    | Segera    | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N8 -&gt; N10
+T6   |  |      (8) |    5 | Santai    | Santai    | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N7 -&gt; N9 -&gt; N10
+T7   |  |      (8) |    9 | Santai    | Santai    | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N7 -&gt; N9 -&gt; N10
+T8   |  |      (8) |   10 | Segera    | Segera    | LULUS | N1 -&gt; N2 -&gt; N4 -&gt; N6 -&gt; N7 -&gt; N8 -&gt; N10
+
+=== Ringkasan ===
+Lulus: 13, Gagal: 0</pre>
+<p class="kecil">Baris judul tabel pada keluaran asli diikuti garis pemisah
+sepanjang 103 dan 64 karakter. Garis itu dihilangkan di sini agar tidak
+menggulung di halaman.</p>
+
+<h2>Lampiran B. Daftar Berkas Bukti</h2>
+<table>
+  <tr><th style="width:56mm">Berkas</th><th>Isi</th></tr>
+  <tr><td><code>analysis-uas.md</code></td><td>Analisis: spesifikasi, CFG, V(G), jalur, kasus uji, kelayakan jalur</td></tr>
+  <tr><td><code>cfg.png</code>, <code>cfg.svg</code></td><td>Gambar graf alur kontrol</td></tr>
+  <tr><td><code>hasil-uji-uas.md</code></td><td>Hasil uji jalur, nilai tepi, uji web, dan catatan koreksi</td></tr>
+  <tr><td><code>tests/uas-jalur.php</code></td><td>Skrip uji pemanggilan langsung fungsi</td></tr>
+  <tr><td><code>tests/uas-web.cjs</code></td><td>Skrip uji antarmuka lewat Chrome DevTools Protocol</td></tr>
+  <tr><td><code>bukti/uas/uas-W1.png</code></td><td>Tangkapan layar penuh kasus W1 (Terlambat)</td></tr>
+  <tr><td><code>bukti/uas/uas-W2.png</code></td><td>Tangkapan layar penuh kasus W2 (Mendesak)</td></tr>
+  <tr><td><code>bukti/uas/uas-W3.png</code></td><td>Tangkapan layar penuh kasus W3 (Santai)</td></tr>
+  <tr><td><code>bukti/uas/hasil-web.json</code></td><td>Data uji web: isian terkirim, pesan galat, jumlah antrean, teks tugas, kelas label</td></tr>
+  <tr><td><code>bukti/uas/potong-W1.png</code> s.d. <code>potong-W3.png</code></td><td>Potongan bagian atas tangkapan layar untuk Gambar 2 sampai 4</td></tr>
+  <tr><td><code>deploy/uas-jalur.log</code></td><td>Keluaran skrip uji jalur (Lampiran A)</td></tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1215" viewBox="0 0 980 1215">
+<defs>
+<marker id="arrow" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+<path d="M0,0 L11,5.5 L0,11 z" fill="#333"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="980" height="1215" fill="#ffffff"/>
+<text x="30" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1b1b1b">CFG Prioritas::tentukanPrioritas(int $sisaHari, int $jam)</text>
+<g transform="translate(0,70)">
+<rect x="250" y="20" width="260" height="56" rx="28" fill="#e6f5e6" stroke="#2e6b3a" stroke-width="2"/>
+<text x="380" y="48" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N1: mulai (sisaHari, jam)</text>
+<polygon points="380,98 505,150 380,202 255,150" fill="#fdf3d0" stroke="#8a6d1f" stroke-width="2"/>
+<text x="380" y="150" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N2: sisaHari &lt; 0</text>
+<rect x="600" y="124" width="220" height="52" rx="10" fill="#e8efff" stroke="#34548a" stroke-width="2"/>
+<text x="710" y="150" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N3: return 'Terlambat'</text>
+<polygon points="380,308 505,360 380,412 255,360" fill="#fdf3d0" stroke="#8a6d1f" stroke-width="2"/>
+<text x="380" y="360" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N4: sisaHari &lt;= 2</text>
+<rect x="600" y="334" width="220" height="52" rx="10" fill="#e8efff" stroke="#34548a" stroke-width="2"/>
+<text x="710" y="360" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N5: return 'Mendesak'</text>
+<polygon points="380,518 505,570 380,622 255,570" fill="#fdf3d0" stroke="#8a6d1f" stroke-width="2"/>
+<text x="380" y="570" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N6: sisaHari &lt;= 7</text>
+<polygon points="380,708 505,760 380,812 255,760" fill="#fdf3d0" stroke="#8a6d1f" stroke-width="2"/>
+<text x="380" y="760" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N7: jam &gt;= 10</text>
+<rect x="600" y="644" width="220" height="52" rx="10" fill="#e8efff" stroke="#34548a" stroke-width="2"/>
+<text x="710" y="670" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N8: return 'Segera'</text>
+<rect x="270" y="880" width="220" height="56" rx="10" fill="#e8efff" stroke="#34548a" stroke-width="2"/>
+<text x="380" y="908" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N9: return 'Santai'</text>
+<rect x="270" y="990" width="220" height="80" rx="28" fill="#e6f5e6" stroke="#2e6b3a" stroke-width="2"/>
+<text x="380" y="1030" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#1b1b1b">N10: keluar</text>
+<path d="M380,76 L380,96" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M505,150 L598,150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="552" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1a7f37" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:5;stroke-linejoin:round">Benar</text>
+<path d="M380,202 L380,306" fill="none" stroke="#b3261e" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="425" y="258" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#b3261e" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:5;stroke-linejoin:round">Salah</text>
+<path d="M505,360 L598,360" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="552" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1a7f37" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:5;stroke-linejoin:round">Benar</text>
+<path d="M380,412 L380,516" fill="none" stroke="#b3261e" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="425" y="468" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#b3261e" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:5;stroke-linejoin:round">Salah</text>
+<path d="M505,570 L710,570 L710,642" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="585" y="558" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1a7f37" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:5;stroke-linejoin:round">Benar</text>
+<path d="M380,622 L380,706" fill="none" stroke="#b3261e" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="425" y="668" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#b3261e" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:5;stroke-linejoin:round">Salah</text>
+<path d="M505,760 L710,760 L710,698" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="600" y="748" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1a7f37" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:5;stroke-linejoin:round">Benar</text>
+<path d="M380,812 L380,878" fill="none" stroke="#b3261e" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="425" y="848" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#b3261e" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:5;stroke-linejoin:round">Salah</text>
+<path d="M380,936 L380,988" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M820,150 L920,150 L920,1060 L492,1060" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M820,360 L890,360 L890,1035 L492,1035" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M820,670 L860,670 L860,1010 L492,1010" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+</g>
+<g transform="translate(30,1195)" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#444">
+<text x="0" y="0">Keterangan: kotak hijau = mulai/keluar, kotak biru = pernyataan, belah ketupat kuning = keputusan. Garis BENAR = hijau, SALAH = merah.</text>
+</g>
+</svg>

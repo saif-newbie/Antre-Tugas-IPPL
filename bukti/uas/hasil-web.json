@@ -1,0 +1,68 @@
+[
+  {
+    "kode": "W1",
+    "masukan": "sisaHari -1, jam 5",
+    "deadline": "2026-12-19",
+    "terisi": {
+      "matkul": "Pengujian Perangkat Lunak",
+      "nama": "UAS jalur J1 Terlambat",
+      "deadline": "2026-12-19",
+      "jam": "5"
+    },
+    "galat": null,
+    "sebelum": 5,
+    "sesudah": 6,
+    "label": "Terlambat: lewat 1 hari, perkiraan 5 jam",
+    "kelas": "Terlambat",
+    "teksTugas": "UAS jalur J1 Terlambat (Pengujian Perangkat Lunak)\nTerlambat: lewat 1 hari, perkiraan 5 jam\n\nBelum ada langkah.\n\n Tambah langkah\nSelesai",
+    "potret": "bukti/uas/uas-W1.png",
+    "ukuran": {
+      "lebar": 985,
+      "tinggi": 2812
+    }
+  },
+  {
+    "kode": "W2",
+    "masukan": "sisaHari 0, jam 5",
+    "deadline": "2026-12-20",
+    "terisi": {
+      "matkul": "Pengujian Perangkat Lunak",
+      "nama": "UAS jalur J2 Mendesak",
+      "deadline": "2026-12-20",
+      "jam": "5"
+    },
+    "galat": null,
+    "sebelum": 6,
+    "sesudah": 7,
+    "label": "Mendesak: hari ini, perkiraan 5 jam",
+    "kelas": "Mendesak",
+    "teksTugas": "UAS jalur J2 Mendesak (Pengujian Perangkat Lunak)\nMendesak: hari ini, perkiraan 5 jam\n\nBelum ada langkah.\n\n Tambah langkah\nSelesai",
+    "potret": "bukti/uas/uas-W2.png",
+    "ukuran": {
+      "lebar": 985,
+      "tinggi": 3082
+    }
+  },
+  {
+    "kode": "W3",
+    "masukan": "sisaHari 9, jam 5",
+    "deadline": "2026-12-29",
+    "terisi": {
+      "matkul": "Pengujian Perangkat Lunak",
+      "nama": "UAS jalur J5 Santai",
+      "deadline": "2026-12-29",
+      "jam": "5"
+    },
+    "galat": null,
+    "sebelum": 7,
+    "sesudah": 8,
+    "label": "Santai: 9 hari lagi, perkiraan 5 jam",
+    "kelas": "Santai",
+    "teksTugas": "UAS jalur J5 Santai (Pengujian Perangkat Lunak)\nSantai: 9 hari lagi, perkiraan 5 jam\n\nBelum ada langkah.\n\n Tambah langkah\nSelesai",
+    "potret": "bukti/uas/uas-W3.png",
+    "ukuran": {
+      "lebar": 985,
+      "tinggi": 3352
+    }
+  }
+]
